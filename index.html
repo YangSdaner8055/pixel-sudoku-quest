@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0c1a">
+<title>像素数独：地牢远征</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 像素图形symbol定义 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="spr-slime" viewBox="0 0 16 16">
+      <rect x="4" y="3" width="8" height="1" fill="#7bed9f"/>
+      <rect x="2" y="4" width="12" height="2" fill="#7bed9f"/>
+      <rect x="1" y="6" width="14" height="5" fill="#2ed573"/>
+      <rect x="2" y="11" width="12" height="2" fill="#2ed573"/>
+      <rect x="3" y="13" width="4" height="1" fill="#1e8449"/><rect x="9" y="13" width="4" height="1" fill="#1e8449"/>
+      <rect x="4" y="7" width="2" height="2" fill="#0b0c1a"/><rect x="10" y="7" width="2" height="2" fill="#0b0c1a"/>
+      <rect x="5" y="7" width="1" height="1" fill="#fff"/><rect x="11" y="7" width="1" height="1" fill="#fff"/>
+      <rect x="6" y="10" width="4" height="1" fill="#0b0c1a"/>
+    </symbol>
+    <symbol id="spr-bat" viewBox="0 0 16 16">
+      <rect x="0" y="5" width="3" height="2" fill="#a29bfe"/><rect x="13" y="5" width="3" height="2" fill="#a29bfe"/>
+      <rect x="2" y="6" width="3" height="3" fill="#7d5fff"/><rect x="11" y="6" width="3" height="3" fill="#7d5fff"/>
+      <rect x="4" y="4" width="8" height="7" fill="#a29bfe"/>
+      <rect x="5" y="6" width="2" height="2" fill="#ff4757"/><rect x="9" y="6" width="2" height="2" fill="#ff4757"/>
+      <rect x="6" y="9" width="1" height="2" fill="#fff"/><rect x="9" y="9" width="1" height="2" fill="#fff"/>
+      <rect x="6" y="3" width="1" height="2" fill="#a29bfe"/><rect x="9" y="3" width="1" height="2" fill="#a29bfe"/>
+    </symbol>
+    <symbol id="spr-skeleton" viewBox="0 0 16 16">
+      <rect x="4" y="2" width="8" height="6" fill="#ecf0f1"/>
+      <rect x="5" y="4" width="2" height="2" fill="#0b0c1a"/><rect x="9" y="4" width="2" height="2" fill="#0b0c1a"/>
+      <rect x="7" y="6" width="2" height="1" fill="#0b0c1a"/>
+      <rect x="6" y="8" width="4" height="1" fill="#bdc3c7"/>
+      <rect x="5" y="9" width="6" height="1" fill="#ecf0f1"/>
+      <rect x="6" y="10" width="1" height="4" fill="#ecf0f1"/><rect x="9" y="10" width="1" height="4" fill="#ecf0f1"/>
+      <rect x="4" y="9" width="1" height="4" fill="#ecf0f1"/><rect x="11" y="9" width="1" height="4" fill="#ecf0f1"/>
+      <rect x="3" y="10" width="2" height="1" fill="#ecf0f1"/><rect x="11" y="10" width="2" height="1" fill="#ecf0f1"/>
+    </symbol>
+    <symbol id="spr-ghost" viewBox="0 0 16 16">
+      <rect x="4" y="2" width="8" height="1" fill="#dff9fb"/><rect x="2" y="3" width="12" height="8" fill="#dff9fb"/>
+      <rect x="2" y="9" width="2" height="4" fill="#dff9fb"/><rect x="6" y="9" width="2" height="4" fill="#dff9fb"/>
+      <rect x="10" y="9" width="2" height="4" fill="#dff9fb"/><rect x="13" y="9" width="2" height="4" fill="#dff9fb"/>
+      <rect x="5" y="5" width="2" height="3" fill="#0b0c1a"/><rect x="9" y="5" width="2" height="3" fill="#0b0c1a"/>
+      <rect x="7" y="8" width="2" height="2" fill="#0b0c1a"/>
+    </symbol>
+    <symbol id="spr-knight" viewBox="0 0 16 16">
+      <rect x="5" y="1" width="6" height="2" fill="#ced6e0"/><rect x="4" y="3" width="8" height="5" fill="#ced6e0"/>
+      <rect x="5" y="4" width="2" height="1" fill="#ff4757"/><rect x="9" y="4" width="2" height="1" fill="#ff4757"/>
+      <rect x="6" y="6" width="4" height="1" fill="#0b0c1a"/>
+      <rect x="3" y="8" width="10" height="5" fill="#576574"/><rect x="5" y="9" width="6" height="2" fill="#ffd93d"/>
+      <rect x="6" y="13" width="1" height="3" fill="#ced6e0"/><rect x="9" y="13" width="1" height="3" fill="#ced6e0"/>
+      <rect x="13" y="3" width="1" height="10" fill="#ecf0f1"/><rect x="12" y="2" width="3" height="2" fill="#ffd93d"/>
+    </symbol>
+    <symbol id="spr-boss" viewBox="0 0 16 16">
+      <rect x="2" y="1" width="3" height="3" fill="#ff4757"/><rect x="11" y="1" width="3" height="3" fill="#ff4757"/>
+      <rect x="4" y="3" width="8" height="7" fill="#8b008b"/><rect x="3" y="4" width="10" height="5" fill="#a29bfe"/>
+      <rect x="5" y="5" width="3" height="2" fill="#ff4757"/><rect x="9" y="5" width="3" height="2" fill="#ff4757"/>
+      <rect x="6" y="5" width="1" height="1" fill="#ffd93d"/><rect x="10" y="5" width="1" height="1" fill="#ffd93d"/>
+      <rect x="6" y="8" width="4" height="1" fill="#fff"/><rect x="7" y="8" width="1" height="1" fill="#0b0c1a"/><rect x="9" y="8" width="1" height="1" fill="#0b0c1a"/>
+      <rect x="2" y="10" width="12" height="4" fill="#8b008b"/><rect x="4" y="14" width="2" height="2" fill="#8b008b"/><rect x="10" y="14" width="2" height="2" fill="#8b008b"/>
+    </symbol>
+    <symbol id="spr-heart" viewBox="0 0 8 8">
+      <rect x="1" y="0" width="2" height="1" fill="currentColor"/><rect x="5" y="0" width="2" height="1" fill="currentColor"/>
+      <rect x="0" y="1" width="8" height="2" fill="currentColor"/><rect x="1" y="3" width="6" height="1" fill="currentColor"/>
+      <rect x="2" y="4" width="4" height="1" fill="currentColor"/><rect x="3" y="5" width="2" height="1" fill="currentColor"/><rect x="4" y="6" width="1" height="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="spr-coin" viewBox="0 0 8 8">
+      <rect x="2" y="0" width="4" height="1" fill="#ffd93d"/><rect x="1" y="1" width="6" height="1" fill="#ffd93d"/>
+      <rect x="0" y="2" width="8" height="4" fill="#ffd93d"/><rect x="1" y="6" width="6" height="1" fill="#ffd93d"/>
+      <rect x="2" y="7" width="4" height="1" fill="#ffd93d"/><rect x="3" y="2" width="2" height="4" fill="#f39c12"/>
+    </symbol>
+    <symbol id="spr-star" viewBox="0 0 8 8">
+      <rect x="3" y="0" width="2" height="2" fill="currentColor"/><rect x="1" y="2" width="2" height="2" fill="currentColor"/>
+      <rect x="5" y="2" width="2" height="2" fill="currentColor"/><rect x="0" y="3" width="8" height="2" fill="currentColor"/>
+      <rect x="2" y="5" width="4" height="2" fill="currentColor"/><rect x="3" y="7" width="1" height="1" fill="currentColor"/><rect x="4" y="7" width="1" height="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="spr-trophy" viewBox="0 0 16 16">
+      <rect x="3" y="2" width="10" height="6" fill="#ffd93d"/><rect x="2" y="3" width="1" height="3" fill="#ffd93d"/><rect x="13" y="3" width="1" height="3" fill="#ffd93d"/>
+      <rect x="5" y="4" width="2" height="2" fill="#f39c12"/><rect x="9" y="4" width="2" height="2" fill="#f39c12"/>
+      <rect x="7" y="8" width="2" height="3" fill="#ffd93d"/><rect x="4" y="11" width="8" height="2" fill="#f39c12"/><rect x="3" y="13" width="10" height="2" fill="#ffd93d"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="crt-overlay" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- ============ 顶部栏 ============ -->
+  <header class="topbar">
+    <div class="brand" id="brandHome">
+      <span class="brand-mark">▦</span>
+      <span class="brand-name">PIXEL SUDOKU <em>QUEST</em></span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnSound" title="音效开关" aria-label="音效开关">♪</button>
+      <button class="icon-btn" id="btnHelp" title="玩法说明" aria-label="玩法说明">?</button>
+      <button class="icon-btn" id="btnReset" title="重置存档" aria-label="重置存档">↺</button>
+    </div>
+  </header>
+
+  <!-- ============ 主菜单 ============ -->
+  <section class="view active" id="view-menu">
+    <div class="menu-hero">
+      <div class="hero-sprites">
+        <svg class="pixel-sprite float-a"><use href="#spr-slime"/></svg>
+        <svg class="pixel-sprite float-b"><use href="#spr-knight"/></svg>
+        <svg class="pixel-sprite float-c"><use href="#spr-boss"/></svg>
+      </div>
+      <h1 class="game-title">像素数独<br><span>地牢远征</span></h1>
+      <p class="game-sub">填对一格，挥出一剑。用推理击败地牢里的怪物！</p>
+    </div>
+    <div class="menu-buttons">
+      <button class="px-btn primary" id="btnContinue">▶ 继续冒险</button>
+      <button class="px-btn" id="btnNewGame">✦ 新的远征</button>
+      <button class="px-btn" id="btnAchievements">★ 成就殿堂</button>
+    </div>
+    <div class="menu-stats" id="menuStats"></div>
+    <p class="hint-line">键盘 1-9 填数 · 方向键移动 · N 切换笔记 · Backspace 擦除</p>
+  </section>
+
+  <!-- ============ 关卡地图 ============ -->
+  <section class="view" id="view-map">
+    <div class="view-head">
+      <button class="back-btn" data-back="menu">◀ 返回</button>
+      <h2>选择关卡</h2>
+      <div class="coin-badge"><svg class="spr-coin"><use href="#spr-coin"/></svg><span id="mapCoins">0</span></div>
+    </div>
+    <div class="map-path" id="mapPath"></div>
+    <p class="map-tip" id="mapTip">通关当前关卡即可解锁下一层。Boss 关有倒计时，小心！</p>
+  </section>
+
+  <!-- ============ 游戏界面 ============ -->
+  <section class="view" id="view-game">
+    <div class="hud" id="hud">
+      <button class="back-btn small" data-back="map">◀</button>
+      <div class="hud-level"><span class="hud-label">关卡</span><span id="hudLevel">地牢一层</span></div>
+      <div class="hud-hearts" id="hudHearts"></div>
+      <div class="hud-combo" id="hudCombo"><span>COMBO</span><b>x1</b></div>
+      <div class="hud-coins"><svg class="spr-coin"><use href="#spr-coin"/></svg><span id="hudCoins">0</span></div>
+      <div class="hud-timer" id="hudTimer">00:00</div>
+    </div>
+
+    <div class="game-layout">
+      <div class="board-wrap">
+        <div class="board-frame">
+          <div class="board" id="board"></div>
+          <div class="fx-layer" id="fxLayer"></div>
+        </div>
+        <div class="board-status" id="boardStatus">选择关卡开始战斗</div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-block">
+          <div class="panel-title">道具背包</div>
+          <div class="tools" id="tools">
+            <button class="tool-btn" data-tool="hint"><span class="tool-ico">?</span><span class="tool-name">提示</span><span class="tool-cost" id="costHint">20</span></button>
+            <button class="tool-btn" data-tool="notes"><span class="tool-ico">✎</span><span class="tool-name">笔记</span><span class="tool-state" id="notesState">关</span></button>
+            <button class="tool-btn" data-tool="undo"><span class="tool-ico">↶</span><span class="tool-name">撤销</span><span class="tool-cost">免费</span></button>
+            <button class="tool-btn" data-tool="freeze"><span class="tool-ico">❄</span><span class="tool-name">冻结</span><span class="tool-cost" id="costFreeze">30</span></button>
+            <button class="tool-btn" data-tool="bomb"><span class="tool-ico">✸</span><span class="tool-name">炸弹</span><span class="tool-cost" id="costBomb">40</span></button>
+          </div>
+        </div>
+        <div class="panel-block numpad-block">
+          <div class="panel-title">数字键盘 <span class="panel-note" id="numpadNote">填数</span></div>
+          <div class="numpad" id="numpad"></div>
+          <button class="px-btn tiny danger" id="btnErase">⌫ 擦除</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 成就殿堂 ============ -->
+  <section class="view" id="view-achievements">
+    <div class="view-head">
+      <button class="back-btn" data-back="menu">◀ 返回</button>
+      <h2>成就殿堂</h2>
+      <div class="ach-count" id="achCount">0 / 8</div>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+  </section>
+
+</div>
+
+<!-- ============ 通用弹窗 ============ -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<!-- ============ 飘字容器 ============ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="js/sudoku.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
